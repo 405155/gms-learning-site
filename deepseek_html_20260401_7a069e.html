@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>GMS学习乐园 | 地下水模拟社区</title>
+    <!-- Google Fonts & Font Awesome -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f4f9ff;
+            color: #1a2c3e;
+            line-height: 1.5;
+            scroll-behavior: smooth;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 1.5rem 2rem;
+        }
+        /* header */
+        .hero {
+            background: linear-gradient(135deg, #0b3b5f, #1b6b87);
+            border-radius: 2rem;
+            padding: 2rem 2rem;
+            margin-bottom: 2rem;
+            color: white;
+            box-shadow: 0 10px 25px -5px rgba(0,0,0,0.1);
+        }
+        .hero h1 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        .hero p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            margin-top: 0.5rem;
+            max-width: 80%;
+        }
+        .badge-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+            margin-top: 1.2rem;
+        }
+        .badge {
+            background: rgba(255,255,255,0.2);
+            backdrop-filter: blur(4px);
+            padding: 0.3rem 1rem;
+            border-radius: 40px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+        /* 导航标签 */
+        .nav-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+            border-bottom: 2px solid #cbdde9;
+            padding-bottom: 0.5rem;
+        }
+        .nav-btn {
+            background: transparent;
+            border: none;
+            font-size: 1rem;
+            font-weight: 600;
+            padding: 0.6rem 1.2rem;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: 0.2s;
+            color: #2c5a74;
+        }
+        .nav-btn i {
+            margin-right: 8px;
+        }
+        .nav-btn.active {
+            background: #1b6b87;
+            color: white;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+        .nav-btn:hover:not(.active) {
+            background: #e2edf5;
+        }
+        /* 内容区域 */
+        .section {
+            display: none;
+            animation: fade 0.25s ease;
+        }
+        .section.active-section {
+            display: block;
+        }
+        @keyframes fade {
+            from { opacity: 0; transform: translateY(8px);}
+            to { opacity: 1; transform: translateY(0);}
+        }
+        /* 卡片样式 */
+        .card {
+            background: white;
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.03), 0 1px 2px rgba(0,0,0,0.05);
+            margin-bottom: 1.8rem;
+            border: 1px solid #e2edf2;
+        }
+        .card-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            border-left: 5px solid #1b6b87;
+            padding-left: 1rem;
+            color: #0f3b4f;
+        }
+        .grid-2col {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 1.5rem;
+        }
+        .concept-card {
+            background: #fefefe;
+            border-radius: 1.2rem;
+            border: 1px solid #e0eff5;
+            padding: 1.2rem;
+            transition: 0.1s;
+        }
+        .concept-card h3 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            color: #115e7a;
+        }
+        .concept-card p {
+            margin: 0.5rem 0;
+            color: #2c3e44;
+        }
+        .label {
+            font-weight: 600;
+            color: #2c7a5e;
+            background: #e1f2e9;
+            display: inline-block;
+            padding: 0.2rem 0.6rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            margin-right: 0.5rem;
+        }
+        .insight {
+            background: #eef4fa;
+            border-left: 4px solid #1b6b87;
+            padding: 0.7rem 1rem;
+            margin-top: 0.7rem;
+            border-radius: 12px;
+            font-size: 0.9rem;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+        th, td {
+            padding: 0.75rem 0.5rem;
+            text-align: left;
+            border-bottom: 1px solid #dce9ef;
+            vertical-align: top;
+        }
+        th {
+            background: #e9f2f7;
+            font-weight: 600;
+        }
+        .glossary-container {
+            max-height: 500px;
+            overflow-y: auto;
+            border: 1px solid #e0eef5;
+            border-radius: 1rem;
+        }
+        .term-row {
+            display: flex;
+            flex-wrap: wrap;
+            border-bottom: 1px solid #e9f0f4;
+            padding: 0.7rem 1rem;
+        }
+        .term-en {
+            font-weight: 700;
+            width: 220px;
+            color: #005f73;
+        }
+        .term-zh {
+            width: 180px;
+            font-weight: 500;
+        }
+        .term-desc {
+            flex: 1;
+            color: #3b5e6b;
+        }
+        .search-box {
+            margin-bottom: 1rem;
+            padding: 0.5rem;
+            border: 1px solid #cbdde9;
+            border-radius: 2rem;
+            width: 100%;
+            font-size: 0.9rem;
+            background: white;
+        }
+        footer {
+            text-align: center;
+            margin-top: 3rem;
+            padding: 1.5rem;
+            font-size: 0.8rem;
+            color: #5f7f8c;
+            border-top: 1px solid #cde0e8;
+        }
+        @media (max-width: 700px) {
+            .container { padding: 1rem; }
+            .hero p { max-width: 100%; }
+            .term-en, .term-zh { width: 100%; margin-bottom: 0.2rem; }
+        }
+        .tip-box {
+            background: #fff5e6;
+            border-radius: 1rem;
+            padding: 1rem;
+            border-left: 8px solid #f4a261;
+        }
+        .icon-text i {
+            width: 28px;
+            color: #1b6b87;
+        }
+        .step-flow {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            justify-content: space-between;
+            margin: 1rem 0;
+        }
+        .step {
+            background: #eef2f9;
+            border-radius: 2rem;
+            padding: 0.5rem 1rem;
+            font-weight: 500;
+        }
+        hr { margin: 1rem 0; }
+        
+        /* 分享墙样式 */
+        .upload-area {
+            background: #f9fefc;
+            border: 2px dashed #8bc4cf;
+            border-radius: 1.5rem;
+            padding: 2rem;
+            text-align: center;
+            margin-bottom: 2rem;
+            transition: 0.2s;
+            cursor: pointer;
+        }
+        .upload-area:hover {
+            background: #eef9ff;
+            border-color: #1b6b87;
+        }
+        .upload-icon {
+            font-size: 3rem;
+            color: #1b6b87;
+            margin-bottom: 0.5rem;
+        }
+        .file-input {
+            display: none;
+        }
+        .media-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1rem;
+        }
+        .media-card {
+            background: white;
+            border-radius: 1.2rem;
+            overflow: hidden;
+            box-shadow: 0 6px 14px rgba(0,0,0,0.05);
+            border: 1px solid #e2edf2;
+            transition: transform 0.1s ease;
+        }
+        .media-card:hover {
+            transform: translateY(-4px);
+        }
+        .media-preview {
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            background: #eef2f5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+        .media-preview img, .media-preview video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .media-info {
+            padding: 0.8rem 1rem;
+            font-size: 0.85rem;
+            background: #ffffff;
+            border-top: 1px solid #eef2f5;
+        }
+        .media-name {
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .media-meta {
+            font-size: 0.7rem;
+            color: #7c9aab;
+            margin-top: 0.25rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .delete-btn {
+            background: none;
+            border: none;
+            color: #c77d7d;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: 0.1s;
+        }
+        .delete-btn:hover {
+            color: #bc4742;
+        }
+        .empty-wall {
+            text-align: center;
+            padding: 3rem;
+            color: #8aa9b9;
+            font-style: italic;
+        }
+        .warning-msg {
+            color: #c96b2c;
+            background: #fff1e0;
+            border-radius: 2rem;
+            padding: 0.4rem 1rem;
+            font-size: 0.8rem;
+            display: inline-block;
+            margin-top: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="hero">
+        <h1><i class="fas fa-water"></i> GMS 学习乐园 · 社区版</h1>
+        <p>从零掌握 MODFLOW + MT3DMS | 知识库 + 媒体分享墙，一起交流地下水模拟心得</p>
+        <div class="badge-group">
+            <span class="badge"><i class="fas fa-cube"></i> 达西定律</span>
+            <span class="badge"><i class="fas fa-chart-line"></i> 水力梯度</span>
+            <span class="badge"><i class="fas fa-tint"></i> 溶质运移</span>
+            <span class="badge"><i class="fas fa-cogs"></i> 概念模型</span>
+            <span class="badge"><i class="fas fa-share-alt"></i> 学习分享墙</span>
+        </div>
+    </div>
+
+    <!-- 导航选项卡 -->
+    <div class="nav-tabs">
+        <button class="nav-btn active" data-section="basics"><i class="fas fa-book-open"></i> 核心概念</button>
+        <button class="nav-btn" data-section="gmsflow"><i class="fas fa-project-diagram"></i> GMS建模流程</button>
+        <button class="nav-btn" data-section="params"><i class="fas fa-sliders-h"></i> 关键参数</button>
+        <button class="nav-btn" data-section="glossary"><i class="fas fa-language"></i> 中英术语库</button>
+        <button class="nav-btn" data-section="advanced"><i class="fas fa-cogs"></i> 模块·求解器</button>
+        <button class="nav-btn" data-section="share"><i class="fas fa-share-alt"></i> 📸 媒体分享墙</button>
+    </div>
+
+    <!-- ========= 原有各知识模块 ========= -->
+    <div id="basics" class="section active-section">
+        <div class="card">
+            <div class="card-title"><i class="fas fa-tachometer-alt"></i> 地下水渗流核心概念 (MODFLOW)</div>
+            <div class="grid-2col" id="modflow-concepts"></div>
+        </div>
+        <div class="card">
+            <div class="card-title"><i class="fas fa-dharmachakra"></i> 溶质运移基础 (MT3D)</div>
+            <div class="grid-2col" id="transport-concepts"></div>
+        </div>
+        <div class="card">
+            <div class="card-title"><i class="fas fa-chalkboard-teacher"></i> 模型构建与评估概念</div>
+            <div class="grid-2col" id="modeling-concepts"></div>
+        </div>
+        <div class="tip-box">
+            <i class="fas fa-lightbulb"></i> <strong>学习小贴士</strong>：水头 = 地下水“压力能+位置能”；达西定律是地下水流动的“欧姆定律”；非饱和带就是包气带，有空气哦！
+        </div>
+    </div>
+
+    <div id="gmsflow" class="section">
+        <div class="card">
+            <div class="card-title"><i class="fas fa-play-circle"></i> 总操作流程 (从零到溶质运移)</div>
+            <div class="step-flow">
+                <span class="step">1️⃣ 单位/底图校准</span> → <span class="step">2️⃣ 水文地质概念模型</span> → <span class="step">3️⃣ 3D网格剖分</span> → <span class="step">4️⃣ MODFLOW水流模型</span> → <span class="step">5️⃣ MT3DMS溶质模型</span>
+            </div>
+            <p><strong>核心逻辑：</strong> 概念模型(点线面参数) → 自动生成数值网格 → MODFLOW算水头/流速 → MT3DMS算污染扩散。</p>
+            <hr>
+            <p><i class="fas fa-check-circle text-success"></i> <strong>与GIS类似点：</strong> 配准底图、画边界线、反距离权重插值、导入/导出shapefile。坐标必须用投影平面坐标(m)，不是经纬度！</p>
+            <div class="insight"><i class="fas fa-exclamation-triangle"></i> <strong>避坑指南：</strong> 路径不要有中文/空格；360杀毒容易误删Fortran编译文件，需恢复并信任；插值初始水头记得取消勾选“Starting heads equal grid top elevations”。</div>
+        </div>
+        <div class="grid-2col">
+            <div class="card">
+                <div class="card-title" style="font-size:1.2rem"><i class="fas fa-layer-group"></i> 水文地质概念模型构成</div>
+                <ul style="margin-left:1.2rem;">
+                    <li>地层结构 (含水层/弱透水层)</li>
+                    <li>边界条件 (定水头/零流量/河流/井)</li>
+                    <li>参数分区 (渗透系数K,给水度Sy,入渗补给)</li>
+                </ul>
+                <p><i class="fas fa-cubes"></i> 创建图层: 边界图层、水头边界图层、渗透系数图层、补给图层等。</p>
+            </div>
+            <div class="card">
+                <div class="card-title" style="font-size:1.2rem"><i class="fas fa-th"></i> 3D网格 + MODFLOW</div>
+                <p><strong>网格剖分</strong>：行×列×层，关键区加密。垂向按地层分层。</p>
+                <p><strong>常用包</strong>：LPF(层属性流) / UPW(干涸稳定) ；RCH降雨入渗；WEL井流；RIV河流；EVT蒸散发。</p>
+                <p><strong>输出</strong>：水头分布、流速场、水量均衡。</p>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-title"><i class="fas fa-chart-line"></i> MT3DMS 溶质运移设置要点</div>
+            <p><i class="fas fa-arrow-right"></i> 弥散度 (纵向/横向/垂向) → 决定污染羽形状；孔隙度影响实际流速；<br>
+            <i class="fas fa-arrow-right"></i> 需在Source/Sink Mixing Package 指定补给浓度（不可为负或零，极小值如1e-8）；<br>
+            <i class="fas fa-arrow-right"></i> 初始浓度可通过散点插值到3D网格 → Basic Transport Package 赋值。</p>
+            <div class="insight"><i class="fas fa-microscope"></i> 粒子示踪(MODPATH)：投放虚拟粒子追踪流向，用于水源地保护区划定。</div>
+        </div>
+    </div>
+
+    <div id="params" class="section">
+        <div class="card">
+            <div class="card-title"><i class="fas fa-table"></i> 典型参数参考 (来自学习总结)</div>
+            <div class="glossary-container" style="max-height: none; overflow: visible;">
+                <table style="width:100%">
+                    <thead><tr><th>参数(中文)</th><th>英文</th><th>取值示例</th><th>单位/备注</th></tr></thead>
+                    <tbody id="param-table-body"></tbody>
+                </table>
+            </div>
+            <p class="insight" style="margin-top:1rem"><i class="fas fa-database"></i> 注意：渗透系数K 分水平和垂直；给水度(Sy)用于非承压含水层，储水系数(S)用于承压层；纵向弥散度通常取10m量级(根据尺度)。</p>
+        </div>
+        <div class="card">
+            <div class="card-title"><i class="fas fa-chart-pie"></i> 降雨入渗补给计算</div>
+            <p>多年平均降水量 339.8 mm，降雨入渗系数 0.1 → 补给量 = 339.8 × 0.1 = 33.98 mm/yr ≈ 9.3e-5 m/d (与excel中9e-05吻合)。</p>
+        </div>
+    </div>
+
+    <div id="glossary" class="section">
+        <div class="card">
+            <div class="card-title"><i class="fas fa-spell-check"></i> 地下水模拟术语词典</div>
+            <input type="text" id="termSearch" class="search-box" placeholder="🔍 搜索英文/中文... 例如 'recharge' 或 '弥散'">
+            <div id="glossaryList" class="glossary-container"></div>
+        </div>
+    </div>
+
+    <div id="advanced" class="section">
+        <div class="card">
+            <div class="card-title"><i class="fas fa-microchip"></i> MODFLOW 版本 & 求解器</div>
+            <div class="grid-2col">
+                <div><strong>版本选择</strong><br>2005 (经典), NWT(干涸非线性), USG(非结构网格), LGR(局部加密)。<br>推荐初学者用 MODFLOW-2005 + LPF 包。</div>
+                <div><strong>常用求解器</strong><br>PCG(预处理共轭梯度，最通用), GMG(多重网格,大模型), NWT(强非线性)。</div>
+            </div>
+            <hr>
+            <div class="card-title" style="margin-top:0.5rem"><i class="fas fa-cubes"></i> 溶质运移高级模块</div>
+            <table style="width:100%">
+                <thead><tr><th>模块</th><th>核心定位</th><th>适用场景</th></tr></thead>
+                <tbody>
+                    <tr><td>MT3DMS</td><td>多物种、吸附/衰变</td><td>常规污染羽模拟</td></tr>
+                    <tr><td>RT3D</td><td>多物种复杂反应/生物降解</td><td>有机污染物降解、硝酸盐反硝化</td></tr>
+                    <tr><td>SEAM3D</td><td>微生物降解/电子受体</td><td>加油站泄漏生物修复</td></tr>
+                    <tr><td>PHT3D</td><td>结合PHREEQC地球化学</td><td>重金属、矿物溶解沉淀</td></tr>
+                    <tr><td>MT3D-USGS</td><td>增强版，支持USG网格</td><td>复杂网格高级反应</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- ========= 新增媒体分享墙 ========= -->
+    <div id="share" class="section">
+        <div class="card">
+            <div class="card-title"><i class="fas fa-cloud-upload-alt"></i> 学习分享墙 · 上传图片/视频</div>
+            <p>分享你的GMS学习笔记截图、模拟结果可视化、地下水野外照片或教学视频，一起交流进步！</p>
+            <div id="uploadArea" class="upload-area">
+                <div class="upload-icon"><i class="fas fa-upload"></i></div>
+                <p><strong>点击或拖拽上传</strong> (支持 jpg/png/mp4/mov 等，单个文件≤50MB)</p>
+                <input type="file" id="fileInput" accept="image/*,video/*" multiple style="display: none;">
+                <div class="warning-msg"><i class="fas fa-info-circle"></i> 媒体会保存在浏览器本地数据库，刷新不丢失，可删除管理</div>
+            </div>
+            <div id="mediaGallery" class="media-grid">
+                <div class="empty-wall">✨ 暂无分享内容，上传第一份学习资料吧 ✨</div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <i class="fas fa-droplet"></i> 基于 GMS学习总结 扩展 | 地下水数值模拟社区 | 媒体分享数据存储在本地 IndexedDB
+    </footer>
+</div>
+
+<script>
+    // ----------------------------- 原有概念数据渲染（保持不变）--------------------------------
+    const modflowConcepts = [
+        {term:"水头", pop:"单位重量液体机械能(位置+压力+速度水头)", gms:"MODFLOW计算基本变量，驱动水流"},
+        {term:"水力梯度", pop:"单位长度水头损失，反映驱动力大小", gms:"决定渗流速度关键因子"},
+        {term:"流量", pop:"单位时间通过截面的体积", gms:"模拟抽水/补给量"},
+        {term:"非饱和带(包气带)", pop:"潜水面以上，含空气和水", gms:"影响降雨入渗和蒸发"},
+        {term:"达西定律", pop:"渗流速度=渗透系数×水力梯度", gms:"MODFLOW核心公式，网格间水交换"},
+        {term:"渗透系数(K)", pop:"土的透水能力，砂土大黏土小", gms:"最重要输入参数，单位m/d"},
+        {term:"含水层", pop:"能储水并透水的岩层", gms:"模型分层并指定含水层属性"},
+        {term:"承压/非承压", pop:"承压水有压力；非承压顶部自由水面", gms:"设置层类型及干涸处理"},
+        {term:"储水系数/给水度", pop:"释水能力，承压/非承压不同", gms:"非稳定流关键参数"},
+        {term:"初始条件", pop:"初始水位分布", gms:"模型起点，可插值或赋值"},
+        {term:"边界条件", pop:"定水头/定流量/零流量", gms:"定义模型边缘水流状态"},
+        {term:"源汇项", pop:"内部井、补给、河流、蒸发", gms:"RCH,WEL,RIV,EVT等包"},
+        {term:"网格剖分", pop:"划分有限差分离散单元", gms:"行/列/层，关键区加密"},
+        {term:"应力期&时间步长", pop:"模拟时钟分段", gms:"瞬态流设置，模拟动态过程"},
+        {term:"稳定流/瞬态流", pop:"水位是否随时间变化", gms:"稳态用于长期平均，瞬态用于变化过程"}
+    ];
+    const transportConcepts = [
+        {term:"溶质运移", pop:"污染物在地下水中的旅行", gms:"MT3D核心任务"},
+        {term:"对流", pop:"污染物随水流跑", gms:"由MODFLOW流速驱动"},
+        {term:"弥散", pop:"污染物向四周摊开", gms:"纵向/横向弥散度控制污染羽形状"},
+        {term:"吸附", pop:"污染物沾在土颗粒上", gms:"分配系数Kd，延迟运移"},
+        {term:"化学反应", pop:"降解、衰变、转化", gms:"MT3D-USGS/RT3D模拟复杂反应"},
+        {term:"初始浓度", pop:"模拟开始时浓度分布", gms:"初始条件，新源区常为0"},
+        {term:"定浓度边界", pop:"边界浓度固定", gms:"持续污染源模拟"},
+        {term:"孔隙度", pop:"孔隙体积比例", gms:"影响实际流速和污染物可用通道"}
+    ];
+    const modelingConcepts = [
+        {term:"概念模型", pop:"点线面描述地质条件", gms:"GMS核心理念，先搭建骨架再转数值模型"},
+        {term:"模型校准", pop:"调参数使计算水位≈实测", gms:"模型可信的关键步骤"},
+        {term:"参数反演", pop:"PEST自动调参", gms:"提高效率，寻找最优参数"},
+        {term:"粒子示踪", pop:"虚拟粒子追踪流向", gms:"MODPATH划定保护区/污染溯源"},
+        {term:"有限差分法", pop:"连续方程离散化", gms:"MODFLOW/MT3D基于此方法"}
+    ];
+    function renderConcepts(containerId, arr) {
+        const container = document.getElementById(containerId);
+        if(!container) return;
+        container.innerHTML = arr.map(c => `
+            <div class="concept-card">
+                <h3><i class="fas fa-dot-circle"></i> ${c.term}</h3>
+                <p><span class="label">通俗解释</span> ${c.pop}</p>
+                <div class="insight"><i class="fas fa-cogs"></i> <strong>GMS意义</strong> ${c.gms}</div>
+            </div>
+        `).join('');
+    }
+    renderConcepts("modflow-concepts", modflowConcepts);
+    renderConcepts("transport-concepts", transportConcepts);
+    renderConcepts("modeling-concepts", modelingConcepts);
+    
+    const paramData = [
+        {中文:"渗透系数 K",英文:"Hydraulic Conductivity",取值:"2 m/d (范围1.14-3.34)",单位:"m/d"},
+        {中文:"给水度",英文:"Specific Yield",取值:"0.1",单位:"-"},
+        {中文:"降雨入渗系数",英文:"Recharge fraction",取值:"0.1 (0.03-0.15)",单位:"-"},
+        {中文:"入渗补给量",英文:"Recharge",取值:"9e-05 m/d",单位:"m/d"},
+        {中文:"地表高程",英文:"Top Elevation",取值:"1488 m (1403-1488)",单位:"m"},
+        {中文:"初始水头",英文:"Starting heads",取值:"约1395-1457 m",单位:"m (水位高程)"},
+        {中文:"纵向弥散度",英文:"Long.dispersivity",取值:"10 m",单位:"m"},
+        {中文:"孔隙率",英文:"Porosity",取值:"0.35",单位:"-"},
+        {中文:"污染物硼初始浓度",英文:"Boron initial conc.",取值:"0-3.86 mg/L",单位:"mg/L"}
+    ];
+    const paramBody = document.getElementById("param-table-body");
+    if(paramBody) paramBody.innerHTML = paramData.map(p => `<tr><td>${p.中文}</td><td>${p.英文}</td><td>${p.取值}</td><td>${p.单位}</td></tr>`).join('');
+    
+    // 术语库
+    const glossaryEntries = [
+        {en:"Coverage", zh:"图层/覆盖区", desc:"概念模型的基本单元，定义边界、参数分区"},{en:"MODFLOW", zh:"模块化三维有限差分地下水流动模型", desc:"GMS核心计算程序"},{en:"LPF", zh:"层属性流包", desc:"按固定层序模拟"},{en:"UPW", zh:"上游加权流包", desc:"处理干涸更稳定"},{en:"PCG", zh:"预处理共轭梯度求解器", desc:"内存效率高"},{en:"Recharge", zh:"入渗补给", desc:"降水垂向补给"},{en:"Well (WEL)", zh:"井包", desc:"抽水/注水"},{en:"River (RIV)", zh:"河流包", desc:"河-地下水交换"},{en:"Evapotranspiration", zh:"蒸散发包", desc:"蒸发蒸腾"},{en:"Specified Head", zh:"定水头边界", desc:"水头恒定"},{en:"No-Flow Boundary", zh:"零流量边界", desc:"水不能穿过"},{en:"Interpolation", zh:"插值", desc:"离散点推全场"},{en:"MT3DMS", zh:"三维溶质运移模型", desc:"污染物迁移转化"},{en:"Advection", zh:"对流", desc:"随水流运移"},{en:"Dispersion", zh:"弥散", desc:"污染羽扩展"},{en:"Porosity", zh:"孔隙度", desc:"影响实际流速"},{en:"Longitudinal Dispersivity", zh:"纵向弥散度", desc:"水流方向弥散"},{en:"RT3D", zh:"三维反应性溶质运移", desc:"生物降解等复杂反应"},{en:"MODFLOW-NWT", zh:"牛顿求解器版本", desc:"干涸非线性"},{en:"SFR2", zh:"河流演算包", desc:"河道演进"},{en:"PEST", zh:"自动参数校准", desc:"反演调参"},{en:"MODPATH", zh:"粒子示踪", desc:"质点路径"}
+    ];
+    function renderGlossary(filter="") {
+        const container = document.getElementById("glossaryList");
+        if(!container) return;
+        const f = filter.toLowerCase();
+        const filtered = glossaryEntries.filter(g => g.en.toLowerCase().includes(f) || g.zh.includes(f) || g.desc.toLowerCase().includes(f));
+        container.innerHTML = filtered.map(g => `<div class="term-row"><div class="term-en">${g.en}</div><div class="term-zh">${g.zh}</div><div class="term-desc">${g.desc}</div></div>`).join('');
+        if(filtered.length===0) container.innerHTML = '<div class="term-row">未找到术语</div>';
+    }
+    renderGlossary();
+    const searchInput = document.getElementById("termSearch");
+    if(searchInput) searchInput.addEventListener("input", (e) => renderGlossary(e.target.value));
+    
+    // 选项卡切换
+    const btns = document.querySelectorAll('.nav-btn');
+    const sections = {
+        basics: document.getElementById('basics'), gmsflow: document.getElementById('gmsflow'), params: document.getElementById('params'),
+        glossary: document.getElementById('glossary'), advanced: document.getElementById('advanced'), share: document.getElementById('share')
+    };
+    function switchSection(sectionId) {
+        Object.values(sections).forEach(sec => sec?.classList.remove('active-section'));
+        if(sections[sectionId]) sections[sectionId].classList.add('active-section');
+        btns.forEach(btn => btn.classList.toggle('active', btn.dataset.section === sectionId));
+    }
+    btns.forEach(btn => btn.addEventListener('click', () => switchSection(btn.dataset.section)));
+    
+    // ======================= 媒体分享墙 IndexedDB 模块 =======================
+    const DB_NAME = "GMS_MediaDB";
+    const DB_VERSION = 1;
+    const STORE_NAME = "shared_media";
+    let db = null;
+    
+    function openDB() {
+        return new Promise((resolve, reject) => {
+            if(db && db.name === DB_NAME) return resolve(db);
+            const request = indexedDB.open(DB_NAME, DB_VERSION);
+            request.onerror = () => reject(request.error);
+            request.onsuccess = () => { db = request.result; resolve(db); };
+            request.onupgradeneeded = (ev) => {
+                const dbEv = ev.target.result;
+                if(!dbEv.objectStoreNames.contains(STORE_NAME)) {
+                    dbEv.createObjectStore(STORE_NAME, { keyPath: "id", autoIncrement: true });
+                }
+            };
+        });
+    }
+    
+    async function saveMedia(file, type) {
+        const blob = file;
+        const record = {
+            name: file.name,
+            type: file.type,
+            size: file.size,
+            uploadedAt: new Date().toISOString(),
+            blob: blob
+        };
+        const database = await openDB();
+        const tx = database.transaction([STORE_NAME], "readwrite");
+        const store = tx.objectStore(STORE_NAME);
+        const result = await new Promise((res, rej) => {
+            const req = store.add(record);
+            req.onsuccess = () => res(req.result);
+            req.onerror = () => rej(req.error);
+        });
+        await tx.done;
+        return result;
+    }
+    
+    async function getAllMedia() {
+        const database = await openDB();
+        const tx = database.transaction([STORE_NAME], "readonly");
+        const store = tx.objectStore(STORE_NAME);
+        const items = await new Promise((res) => {
+            const req = store.getAll();
+            req.onsuccess = () => res(req.result);
+            req.onerror = () => res([]);
+        });
+        return items;
+    }
+    
+    async function deleteMedia(id) {
+        const database = await openDB();
+        const tx = database.transaction([STORE_NAME], "readwrite");
+        const store = tx.objectStore(STORE_NAME);
+        await new Promise((res, rej) => {
+            const req = store.delete(id);
+            req.onsuccess = res;
+            req.onerror = rej;
+        });
+        await tx.done;
+    }
+    
+    async function renderMediaWall() {
+        const gallery = document.getElementById("mediaGallery");
+        if(!gallery) return;
+        const mediaList = await getAllMedia();
+        if(mediaList.length === 0) {
+            gallery.innerHTML = '<div class="empty-wall">📭 暂无分享内容，上传第一份学习资料吧 📭</div>';
+            return;
+        }
+        gallery.innerHTML = "";
+        for(const item of mediaList) {
+            const blobUrl = URL.createObjectURL(item.blob);
+            const isVideo = item.type.startsWith("video/");
+            const card = document.createElement("div");
+            card.className = "media-card";
+            card.innerHTML = `
+                <div class="media-preview">
+                    ${isVideo ? `<video controls preload="metadata" src="${blobUrl}"></video>` : `<img src="${blobUrl}" alt="${escapeHtml(item.name)}" loading="lazy">`}
+                </div>
+                <div class="media-info">
+                    <div class="media-name">${escapeHtml(item.name)}</div>
+                    <div class="media-meta">
+                        <span>${new Date(item.uploadedAt).toLocaleString()}</span>
+                        <button class="delete-btn" data-id="${item.id}" data-url="${blobUrl}"><i class="fas fa-trash-alt"></i> 删除</button>
+                    </div>
+                </div>
+            `;
+            gallery.appendChild(card);
+        }
+        // 绑定删除事件
+        document.querySelectorAll(".delete-btn").forEach(btn => {
+            btn.addEventListener("click", async (e) => {
+                e.stopPropagation();
+                const id = Number(btn.dataset.id);
+                const url = btn.dataset.url;
+                if(url) URL.revokeObjectURL(url);
+                await deleteMedia(id);
+                renderMediaWall();
+            });
+        });
+    }
+    
+    function escapeHtml(str) { return str.replace(/[&<>]/g, function(m){if(m==='&') return '&amp;'; if(m==='<') return '&lt;'; if(m==='>') return '&gt;'; return m;}); }
+    
+    async function handleFiles(files) {
+        const maxSize = 50 * 1024 * 1024;
+        for(let file of files) {
+            if(!file.type.startsWith("image/") && !file.type.startsWith("video/")) {
+                alert(`跳过 ${file.name}: 仅支持图片或视频`);
+                continue;
+            }
+            if(file.size > maxSize) {
+                alert(`${file.name} 超过50MB限制，请压缩后上传`);
+                continue;
+            }
+            try {
+                await saveMedia(file, file.type);
+            } catch(err) { console.error(err); alert(`上传失败: ${file.name}`); }
+        }
+        renderMediaWall();
+    }
+    
+    // 上传UI
+    const uploadArea = document.getElementById("uploadArea");
+    const fileInput = document.getElementById("fileInput");
+    if(uploadArea && fileInput) {
+        uploadArea.addEventListener("click", () => fileInput.click());
+        fileInput.addEventListener("change", (e) => handleFiles(Array.from(e.target.files)));
+        uploadArea.addEventListener("dragover", (e) => { e.preventDefault(); uploadArea.style.background = "#e2f0f5"; });
+        uploadArea.addEventListener("dragleave", () => { uploadArea.style.background = "#f9fefc"; });
+        uploadArea.addEventListener("drop", (e) => {
+            e.preventDefault();
+            uploadArea.style.background = "#f9fefc";
+            const items = e.dataTransfer.files;
+            if(items.length) handleFiles(Array.from(items));
+        });
+    }
+    // 加载媒体库
+    openDB().then(() => renderMediaWall()).catch(e => console.warn("IndexedDB不可用", e));
+</script>
+</body>
+</html>
